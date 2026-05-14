@@ -1,0 +1,601 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Karina Cárdenas — portfolio</title>
+  <link href="https://fonts.googleapis.com/css2?family=Crimson+Pro:ital,wght@0,300;0,400;0,600;1,300;1,400&family=Space+Mono:ital,wght@0,400;0,700;1,400&family=Nunito:wght@300;400;600&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg:        #0e0d14;
+      --surface:   #16141f;
+      --card:      #1d1a2b;
+      --border:    #2e2a42;
+      --accent1:   #c67eff;   /* soft violet */
+      --accent2:   #ff8ecb;   /* rose pink   */
+      --accent3:   #7ed4ff;   /* sky blue    */
+      --accent4:   #ffe08a;   /* warm yellow */
+      --text:      #e8e0f5;
+      --muted:     #8a82a8;
+      --glow1: rgba(198,126,255,0.18);
+      --glow2: rgba(255,142,203,0.15);
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'Nunito', sans-serif;
+      font-weight: 300;
+      overflow-x: hidden;
+      cursor: none;
+    }
+
+    /* ── Custom cursor ── */
+    #cursor {
+      width: 12px; height: 12px;
+      background: var(--accent1);
+      border-radius: 50%;
+      position: fixed; top: 0; left: 0;
+      pointer-events: none;
+      z-index: 9999;
+      transform: translate(-50%,-50%);
+      transition: transform .1s, background .2s;
+      mix-blend-mode: screen;
+    }
+    #cursor-ring {
+      width: 32px; height: 32px;
+      border: 1.5px solid var(--accent2);
+      border-radius: 50%;
+      position: fixed; top: 0; left: 0;
+      pointer-events: none;
+      z-index: 9998;
+      transform: translate(-50%,-50%);
+      transition: transform .18s ease, width .2s, height .2s;
+      opacity: .6;
+    }
+
+    /* ── Starfield canvas ── */
+    #stars { position: fixed; inset: 0; z-index: 0; pointer-events: none; }
+
+    /* ── Noise overlay ── */
+    body::before {
+      content: '';
+      position: fixed; inset: 0; z-index: 1;
+      pointer-events: none;
+      opacity: .025;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='4'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+      background-size: 180px;
+    }
+
+    /* ── Layout ── */
+    .wrap { position: relative; z-index: 2; max-width: 860px; margin: 0 auto; padding: 0 2rem; }
+
+    /* ── Nav ── */
+    nav {
+      position: fixed; top: 0; left: 0; right: 0;
+      z-index: 100;
+      display: flex; align-items: center; justify-content: space-between;
+      padding: .9rem 2.5rem;
+      background: rgba(14,13,20,.75);
+      backdrop-filter: blur(14px);
+      border-bottom: 1px solid var(--border);
+    }
+    .nav-logo {
+      font-family: 'Space Mono', monospace;
+      font-size: .75rem;
+      color: var(--accent1);
+      letter-spacing: .1em;
+      text-decoration: none;
+    }
+    .nav-links { display: flex; gap: 2rem; list-style: none; }
+    .nav-links a {
+      font-family: 'Space Mono', monospace;
+      font-size: .7rem;
+      color: var(--muted);
+      text-decoration: none;
+      letter-spacing: .08em;
+      transition: color .2s;
+    }
+    .nav-links a:hover { color: var(--accent2); }
+
+    /* ── Hero ── */
+    #hero {
+      min-height: 100vh;
+      display: flex; flex-direction: column;
+      justify-content: center;
+      padding-top: 5rem;
+    }
+    .hero-label {
+      font-family: 'Space Mono', monospace;
+      font-size: .65rem;
+      color: var(--accent3);
+      letter-spacing: .2em;
+      text-transform: uppercase;
+      opacity: 0;
+      animation: fadeUp .6s .2s forwards;
+    }
+    .hero-name {
+      font-family: 'Crimson Pro', serif;
+      font-size: clamp(3.2rem, 9vw, 6.5rem);
+      font-weight: 300;
+      line-height: 1.05;
+      margin: .4rem 0 .6rem;
+      opacity: 0;
+      animation: fadeUp .7s .35s forwards;
+    }
+    .hero-name span { color: var(--accent1); font-style: italic; }
+    .hero-sub {
+      font-size: 1rem;
+      color: var(--muted);
+      max-width: 440px;
+      line-height: 1.7;
+      opacity: 0;
+      animation: fadeUp .7s .5s forwards;
+    }
+    .hero-sub em { color: var(--accent2); font-style: normal; }
+    .hero-badges {
+      display: flex; flex-wrap: wrap; gap: .5rem;
+      margin-top: 1.8rem;
+      opacity: 0;
+      animation: fadeUp .7s .65s forwards;
+    }
+    .badge {
+      font-family: 'Space Mono', monospace;
+      font-size: .65rem;
+      padding: .3rem .75rem;
+      border-radius: 99px;
+      border: 1px solid var(--border);
+      color: var(--muted);
+      letter-spacing: .06em;
+      transition: border-color .2s, color .2s;
+    }
+    .badge:hover { border-color: var(--accent1); color: var(--accent1); }
+    .hero-cta {
+      margin-top: 2.2rem;
+      display: flex; gap: 1rem; flex-wrap: wrap;
+      opacity: 0;
+      animation: fadeUp .7s .8s forwards;
+    }
+    .btn {
+      font-family: 'Space Mono', monospace;
+      font-size: .7rem;
+      letter-spacing: .08em;
+      padding: .7rem 1.6rem;
+      border-radius: 6px;
+      text-decoration: none;
+      transition: transform .15s, box-shadow .2s;
+      cursor: none;
+    }
+    .btn:hover { transform: translateY(-2px); }
+    .btn-primary {
+      background: var(--accent1);
+      color: #0e0d14;
+      font-weight: 700;
+      box-shadow: 0 0 22px var(--glow1);
+    }
+    .btn-primary:hover { box-shadow: 0 0 36px var(--glow1); }
+    .btn-outline {
+      border: 1px solid var(--border);
+      color: var(--text);
+    }
+    .btn-outline:hover { border-color: var(--accent2); color: var(--accent2); }
+
+    /* ── Divider ── */
+    .divider {
+      width: 100%; height: 1px;
+      background: linear-gradient(90deg, transparent, var(--border), transparent);
+      margin: 5rem 0 0;
+    }
+
+    /* ── Section ── */
+    section { padding: 5rem 0; }
+    .section-label {
+      font-family: 'Space Mono', monospace;
+      font-size: .65rem;
+      color: var(--accent3);
+      letter-spacing: .22em;
+      text-transform: uppercase;
+      margin-bottom: .6rem;
+    }
+    .section-title {
+      font-family: 'Crimson Pro', serif;
+      font-size: 2.4rem;
+      font-weight: 300;
+      margin-bottom: 2.2rem;
+    }
+    .section-title span { color: var(--accent1); font-style: italic; }
+
+    /* ── About ── */
+    .about-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1.2rem;
+    }
+    @media (max-width: 600px) { .about-grid { grid-template-columns: 1fr; } }
+    .about-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 1.4rem;
+      transition: border-color .2s, transform .2s;
+    }
+    .about-card:hover { border-color: var(--accent1); transform: translateY(-3px); }
+    .about-card h3 {
+      font-family: 'Space Mono', monospace;
+      font-size: .7rem;
+      color: var(--accent2);
+      letter-spacing: .1em;
+      margin-bottom: .6rem;
+    }
+    .about-card p { font-size: .9rem; color: var(--muted); line-height: 1.7; }
+    .about-card p strong { color: var(--text); }
+
+    /* ── Skills ── */
+    .skills-grid { display: flex; flex-wrap: wrap; gap: .75rem; }
+    .skill-pill {
+      display: flex; align-items: center; gap: .45rem;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: .55rem 1rem;
+      font-size: .85rem;
+      color: var(--text);
+      transition: border-color .2s, color .2s, transform .15s;
+    }
+    .skill-pill:hover { border-color: var(--accent3); color: var(--accent3); transform: translateY(-2px); }
+    .skill-pill .dot {
+      width: 7px; height: 7px;
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+
+    /* ── Projects ── */
+    .projects-grid { display: grid; gap: 1rem; }
+    .project-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 1.5rem 1.6rem;
+      display: flex; align-items: flex-start; gap: 1.2rem;
+      transition: border-color .2s, transform .2s;
+    }
+    .project-card:hover { border-color: var(--accent1); transform: translateX(4px); }
+    .project-icon {
+      font-size: 1.8rem;
+      flex-shrink: 0;
+      margin-top: .1rem;
+    }
+    .project-body h3 {
+      font-family: 'Crimson Pro', serif;
+      font-size: 1.15rem;
+      font-weight: 600;
+      margin-bottom: .3rem;
+    }
+    .project-body p { font-size: .85rem; color: var(--muted); line-height: 1.65; }
+    .project-tag {
+      display: inline-block;
+      margin-top: .6rem;
+      font-family: 'Space Mono', monospace;
+      font-size: .6rem;
+      padding: .2rem .55rem;
+      border-radius: 4px;
+      background: rgba(198,126,255,.12);
+      color: var(--accent1);
+      margin-right: .3rem;
+    }
+
+    /* ── Interests ── */
+    .interests-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+      gap: 1rem;
+    }
+    .interest-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 1.4rem 1rem;
+      text-align: center;
+      transition: border-color .2s, transform .2s;
+    }
+    .interest-card:hover { border-color: var(--accent2); transform: translateY(-4px); }
+    .interest-card .ico { font-size: 2rem; margin-bottom: .5rem; }
+    .interest-card p { font-size: .82rem; color: var(--muted); }
+
+    /* ── Contact / footer ── */
+    #contact {
+      padding: 4rem 0 3rem;
+      text-align: center;
+    }
+    .contact-links { display: flex; justify-content: center; gap: 1.2rem; flex-wrap: wrap; margin-top: 1.5rem; }
+    .contact-link {
+      font-family: 'Space Mono', monospace;
+      font-size: .72rem;
+      letter-spacing: .08em;
+      color: var(--muted);
+      text-decoration: none;
+      display: flex; align-items: center; gap: .4rem;
+      padding: .55rem 1.1rem;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      transition: border-color .2s, color .2s;
+    }
+    .contact-link:hover { border-color: var(--accent1); color: var(--accent1); }
+
+    footer {
+      border-top: 1px solid var(--border);
+      padding: 1.4rem 2.5rem;
+      display: flex; justify-content: space-between; align-items: center;
+      font-family: 'Space Mono', monospace;
+      font-size: .6rem;
+      color: var(--muted);
+      position: relative; z-index: 2;
+    }
+
+    /* ── Scroll reveal ── */
+    .reveal { opacity: 0; transform: translateY(24px); transition: opacity .65s, transform .65s; }
+    .reveal.visible { opacity: 1; transform: none; }
+
+    /* ── Keyframes ── */
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(20px); }
+      to   { opacity: 1; transform: none; }
+    }
+  </style>
+</head>
+<body>
+
+<canvas id="stars"></canvas>
+<div id="cursor"></div>
+<div id="cursor-ring"></div>
+
+<nav>
+  <a class="nav-logo" href="#">kc.dev</a>
+  <ul class="nav-links">
+    <li><a href="#about">sobre mí</a></li>
+    <li><a href="#skills">habilidades</a></li>
+    <li><a href="#projects">proyectos</a></li>
+    <li><a href="#interests">intereses</a></li>
+    <li><a href="#contact">contacto</a></li>
+  </ul>
+</nav>
+
+<!-- HERO -->
+<section id="hero">
+  <div class="wrap">
+    <p class="hero-label">// Hola, mundo —</p>
+    <h1 class="hero-name">Karina<br><span>Cárdenas</span></h1>
+    <p class="hero-sub">
+      Estudiante de <em>Ciencias de la Computación</em> en la EPN · Quito, Ecuador.<br>
+      Apasionada por el código, el arte y las historias interactivas.
+    </p>
+    <div class="hero-badges">
+      <span class="badge">3er – 4to semestre</span>
+      <span class="badge">EPN · GR1CC</span>
+      <span class="badge">2005</span>
+      <span class="badge">Quito 🇪🇨</span>
+    </div>
+    <div class="hero-cta">
+      <a class="btn btn-primary" href="https://github.com/MicMiuw" target="_blank">→ GitHub</a>
+      <a class="btn btn-outline" href="#about">Conocerme más</a>
+    </div>
+  </div>
+  <div class="divider" style="position:relative;z-index:2;margin-top:4rem;"></div>
+</section>
+
+<!-- ABOUT -->
+<section id="about">
+  <div class="wrap">
+    <p class="section-label reveal">sobre mí</p>
+    <h2 class="section-title reveal">Un poco de <span>mi historia</span></h2>
+    <div class="about-grid">
+      <div class="about-card reveal">
+        <h3>📍 Quién soy</h3>
+        <p>Soy Karina, tengo <strong>20 años</strong> y estudio Ciencias de la Computación en la <strong>Escuela Politécnica Nacional</strong>. Nací y crecí en Quito, Ecuador, y me apasiona todo lo que mezcla creatividad con tecnología.</p>
+      </div>
+      <div class="about-card reveal">
+        <h3>💻 Mis inicios</h3>
+        <p>Empecé a programar haciendo <strong>juegos en Scratch</strong>, donde descubrí que la programación puede ser divertida. Más adelante exploré <strong>Ren'Py</strong> para crear novelas visuales, que combinaban todo lo que me gustaba: historias, arte y código.</p>
+      </div>
+      <div class="about-card reveal">
+        <h3>🎓 Ahora</h3>
+        <p>Actualmente curso el <strong>3er y 4to semestre</strong> de la carrera, aprendiendo fundamentos de programación, métodos numéricos y mucho más. Cada semestre me acerca más a poder construir proyectos que importen.</p>
+      </div>
+      <div class="about-card reveal">
+        <h3>🐱 Dato extra</h3>
+        <p>Me encantan los <strong>gatos</strong>. También disfruto dibujar, escuchar música y perderme horas en videojuegos. Creo que la mejor forma de aprender a programar es haciendo algo que te guste.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- SKILLS -->
+<section id="skills">
+  <div class="wrap">
+    <p class="section-label reveal">habilidades</p>
+    <h2 class="section-title reveal">Lo que <span>sé hacer</span></h2>
+    <div class="skills-grid reveal">
+      <div class="skill-pill"><span class="dot" style="background:var(--accent3)"></span>C++</div>
+      <div class="skill-pill"><span class="dot" style="background:var(--accent4)"></span>Python</div>
+      <div class="skill-pill"><span class="dot" style="background:var(--accent1)"></span>Ren'Py</div>
+      <div class="skill-pill"><span class="dot" style="background:var(--accent2)"></span>Scratch</div>
+      <div class="skill-pill"><span class="dot" style="background:var(--accent2)"></span>VS Code</div>
+      <div class="skill-pill"><span class="dot" style="background:var(--accent1)"></span>Diseño de personajes</div>
+    </div>
+  </div>
+</section>
+
+<!-- PROJECTS -->
+<section id="projects">
+  <div class="wrap">
+    <p class="section-label reveal">proyectos</p>
+    <h2 class="section-title reveal">Cosas que he <span>construido</span></h2>
+    <div class="projects-grid">
+      <div class="project-card reveal">
+        <div class="project-icon">🎮</div>
+        <div class="project-body">
+          <h3>Juegos en Scratch</h3>
+          <p>Mis primeros proyectos de programación. Creé varios juegos interactivos explorando mecánicas básicas como movimiento, colisiones y puntuación. Fue donde descubrí que programar puede ser una forma de contar historias.</p>
+          <span class="project-tag">Scratch</span>
+          <span class="project-tag">Game Design</span>
+        </div>
+      </div>
+      <div class="project-card reveal">
+        <div class="project-icon">📖</div>
+        <div class="project-body">
+          <h3>Novelas visuales en Ren'Py</h3>
+          <p>Exploré Ren'Py para crear experiencias narrativas interactivas usando Python. Trabajé en escritura de guiones, diseño de personajes y lógica de ramas narrativas. Un proyecto que mezcla arte y programación de la forma que más me gusta.</p>
+          <span class="project-tag">Ren'Py</span>
+          <span class="project-tag">Python</span>
+          <span class="project-tag">Narrativa</span>
+        </div>
+      </div>
+      <div class="project-card reveal">
+        <div class="project-icon">🔢</div>
+        <div class="project-body">
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- INTERESTS -->
+<section id="interests">
+  <div class="wrap">
+    <p class="section-label reveal">intereses</p>
+    <h2 class="section-title reveal">Lo que me <span>apasiona</span></h2>
+    <div class="interests-grid">
+      <div class="interest-card reveal">
+        <div class="ico">🎨</div>
+        <p>Dibujar e ilustrar personajes y mundos</p>
+      </div>
+      <div class="interest-card reveal">
+        <div class="ico">🎮</div>
+        <p>Videojuegos, especialmente narrativos e indie</p>
+      </div>
+      <div class="interest-card reveal">
+        <div class="ico">🎵</div>
+        <p>Música — siempre con auriculares puestos</p>
+      </div>
+      <div class="interest-card reveal">
+        <div class="ico">📚</div>
+        <p>Novelas visuales y narrativas interactivas</p>
+      </div>
+      <div class="interest-card reveal">
+        <div class="ico">🐱</div>
+        <p>Los gatos (sin discusión, lo mejor del mundo)</p>
+      </div>
+      <div class="interest-card reveal">
+        <div class="ico">🖥️</div>
+        <p>Programación creativa y game dev</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- CONTACT -->
+<section id="contact">
+  <div class="wrap">
+    <p class="section-label reveal" style="text-align:center">contacto</p>
+    <h2 class="section-title reveal" style="text-align:center">Encuéntrame <span>por aquí</span></h2>
+    <p class="reveal" style="color:var(--muted);font-size:.9rem;text-align:center;max-width:400px;margin:0 auto;line-height:1.7;">¿Tienes algo que decirme o un proyecto en mente? No dudes en escribirme.</p>
+    <div class="contact-links reveal">
+      <a class="contact-link" href="https://github.com/MicMiuw" target="_blank">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M12 0C5.37 0 0 5.37 0 12c0 5.3 3.44 9.8 8.2 11.38.6.11.82-.26.82-.58v-2.03c-3.34.73-4.04-1.61-4.04-1.61-.55-1.39-1.34-1.76-1.34-1.76-1.09-.74.08-.73.08-.73 1.2.09 1.84 1.24 1.84 1.24 1.07 1.83 2.8 1.3 3.48 1 .11-.78.42-1.3.76-1.6-2.67-.3-5.47-1.33-5.47-5.93 0-1.31.47-2.38 1.24-3.22-.13-.3-.54-1.52.12-3.18 0 0 1.01-.32 3.3 1.23a11.5 11.5 0 0 1 3-.4c1.02 0 2.04.14 3 .4 2.28-1.55 3.29-1.23 3.29-1.23.66 1.66.25 2.88.12 3.18.77.84 1.24 1.91 1.24 3.22 0 4.61-2.81 5.63-5.48 5.92.43.37.81 1.1.81 2.22v3.29c0 .32.22.7.83.58C20.57 21.8 24 17.3 24 12c0-6.63-5.37-12-12-12z"/></svg>
+        GitHub — MicMiuw
+      </a>
+      <a class="contact-link" href="mailto:karina@example.com">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m2 7 10 7 10-7"/></svg>
+        Email
+      </a>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <span>© 2025 Karina Cárdenas Díaz</span>
+  <span>Quito, Ecuador 🇪🇨</span>
+</footer>
+
+<script>
+  // ── Starfield ──
+  const canvas = document.getElementById('stars');
+  const ctx = canvas.getContext('2d');
+  let W, H, stars = [];
+
+  function resize() {
+    W = canvas.width  = window.innerWidth;
+    H = canvas.height = window.innerHeight;
+  }
+
+  function initStars() {
+    stars = Array.from({ length: 160 }, () => ({
+      x: Math.random() * W,
+      y: Math.random() * H,
+      r: Math.random() * 1.2 + .2,
+      a: Math.random(),
+      speed: Math.random() * .004 + .001,
+      twinkle: Math.random() * Math.PI * 2
+    }));
+  }
+
+  function drawStars(t) {
+    ctx.clearRect(0, 0, W, H);
+    stars.forEach(s => {
+      s.twinkle += s.speed;
+      const alpha = s.a * (.5 + .5 * Math.sin(s.twinkle));
+      ctx.beginPath();
+      ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+      ctx.fillStyle = `rgba(232,224,245,${alpha})`;
+      ctx.fill();
+    });
+    requestAnimationFrame(drawStars);
+  }
+
+  resize(); initStars(); drawStars();
+  window.addEventListener('resize', () => { resize(); initStars(); });
+
+  // ── Custom cursor ──
+  const cur = document.getElementById('cursor');
+  const ring = document.getElementById('cursor-ring');
+  let mx = 0, my = 0, rx = 0, ry = 0;
+
+  document.addEventListener('mousemove', e => { mx = e.clientX; my = e.clientY; });
+
+  function animCursor() {
+    cur.style.left = mx + 'px'; cur.style.top = my + 'px';
+    rx += (mx - rx) * .14; ry += (my - ry) * .14;
+    ring.style.left = rx + 'px'; ring.style.top = ry + 'px';
+    requestAnimationFrame(animCursor);
+  }
+  animCursor();
+
+  document.querySelectorAll('a, button').forEach(el => {
+    el.addEventListener('mouseenter', () => {
+      ring.style.width = '48px'; ring.style.height = '48px';
+      ring.style.borderColor = 'var(--accent1)';
+    });
+    el.addEventListener('mouseleave', () => {
+      ring.style.width = '32px'; ring.style.height = '32px';
+      ring.style.borderColor = 'var(--accent2)';
+    });
+  });
+
+  // ── Scroll reveal ──
+  const obs = new IntersectionObserver(entries => {
+    entries.forEach((e, i) => {
+      if (e.isIntersecting) {
+        setTimeout(() => e.target.classList.add('visible'), i * 80);
+        obs.unobserve(e.target);
+      }
+    });
+  }, { threshold: .12 });
+
+  document.querySelectorAll('.reveal').forEach(el => obs.observe(el));
+</script>
+</body>
+</html>
